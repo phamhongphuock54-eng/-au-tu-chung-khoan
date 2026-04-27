@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Portfolio AI</title>
+
+<style>
+body { font-family: Arial; padding: 15px; background: #f5f5f5; }
+.card { background: white; padding: 15px; margin-bottom: 12px; border-radius: 10px; }
+.btn { background: black; color: white; padding: 12px; text-align: center; border-radius: 8px; margin-top: 10px; }
+input { width: 100%; padding: 8px; margin: 5px 0; }
+.green { color: green }
+.yellow { color: orange }
+.red { color: red }
+</style>
+</head>
+
+<body>
+
+<div class="card">
+<h3>VNINDEX P/E</h3>
+<input id="pe" placeholder="Nhập P/E (vd: 12.3)">
+<div id="signal"></div>
+</div>
+
+<div class="card">
+<h3>Tài sản</h3>
+Tổng: <input id="total" value="800000000">
+Tiền mặt: <input id="cash" value="200000000">
+</div>
+
+<div class="card">
+<h3>Danh mục</h3>
+PC1 (%): <input id="pc1" value="45">
+VGI (%): <input id="vgi" value="30">
+</div>
+
+<div class="btn" onclick="calculate()">TÁI CÂN BẰNG</div>
+
+<div class="card">
+<h3>Kết quả</h3>
+<pre id="result"></pre>
+</div>
+
+<script>
+function getStrategy(pe){
+if(pe < 11) return {label:"MUA MẠNH", stock:0.9, color:"green"}
+if(pe < 12.5) return {label:"MUA VỪA", stock:0.7, color:"yellow"}
+if(pe < 14) return {label:"THĂM DÒ", stock:0.5, color:"yellow"}
+return {label:"GIỮ TIỀN", stock:0.2, color:"red"}
+}
+
+function calculate(){
+let pe = parseFloat(document.getElementById("pe").value)
+let total = parseFloat(document.getElementById("total").value)
+let cash = parseFloat(document.getElementById("cash").value)
+
+let strategy = getStrategy(pe)
+
+document.getElementById("signal").innerHTML =
+`<b class="${strategy.color}">${strategy.label}</b>`
+
+let currentStock = total - cash
+let targetStock = total * strategy.stock
+
+let diff = targetStock - currentStock
+
+let result = ""
+
+if(diff > 0){
+result += "MUA:\n"
+result += "PC1: " + Math.round(diff*0.7) + "\n"
+result += "VGI: " + Math.round(diff*0.3) + "\n"
+} else {
+result += "BÁN:\n"
+result += "PC1: " + Math.round(Math.abs(diff)*0.7) + "\n"
+result += "VGI: " + Math.round(Math.abs(diff)*0.3) + "\n"
+}
+
+result += "\nTarget stock: " + targetStock
+result += "\nCurrent stock: " + currentStock
+
+document.getElementById("result").innerText = result
+}
+</script>
+
+</body>
+</html>
